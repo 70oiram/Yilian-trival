@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>宜蘭三天兩夜行程規劃器</title>
+  <style>
+    :root {
+      --bg: #edf8ff;
+      --card: #ffffff;
+      --primary: #12709a;
+      --secondary: #4caf7d;
+      --accent: #ffb703;
+      --text: #163047;
+      --muted: #5f7285;
+      --border: #d7e6ef;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Microsoft JhengHei", sans-serif;
+      background: linear-gradient(180deg, var(--bg) 0%, #f9fcff 100%);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 32px 20px 48px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(18,112,154,0.96), rgba(76,175,125,0.88));
+      color: #fff;
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 18px 45px rgba(18,112,154,0.18);
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 4vw, 3.1rem);
+    }
+
+    .hero p {
+      margin: 0;
+      line-height: 1.75;
+      max-width: 760px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 24px;
+      margin-top: 24px;
+    }
+
+    .panel,
+    .result {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 10px 30px rgba(17, 74, 112, 0.08);
+      padding: 24px;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      margin: 0 0 14px;
+    }
+
+    .option-group { margin-bottom: 22px; }
+    .group-label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: #f8fbfd;
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all .2s ease;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .summary-card,
+    .dimension-card {
+      background: #f7fbfe;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .summary-card span,
+    .dimension-card span {
+      display: block;
+      color: var(--muted);
+      font-size: .9rem;
+      margin-bottom: 6px;
+    }
+
+    .dimension-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 18px;
+    }
+
+    .day-card {
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .day-header {
+      background: linear-gradient(135deg, rgba(18,112,154,0.1), rgba(255,183,3,0.14));
+      padding: 16px 18px;
+    }
+
+    .day-header h3 { margin: 0 0 6px; }
+    .day-header p { margin: 0; color: var(--muted); }
+
+    .dimension-list {
+      padding: 16px 18px 20px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .dimension-item {
+      border-left: 4px solid var(--secondary);
+      background: #fcfeff;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .dimension-item strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: .92rem;
+      line-height: 1.6;
+    }
+
+    .tips {
+      margin-top: 24px;
+      padding: 18px;
+      background: #fff9eb;
+      border: 1px solid #ffe1a6;
+      border-radius: 18px;
+    }
+
+    .tips ul {
+      margin: 10px 0 0;
+      padding-left: 20px;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    @media (max-width: 960px) {
+      .layout,
+      .summary,
+      .dimension-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <h1>宜蘭三天兩夜行程規劃器</h1>
+      <p>依照你的旅遊主題、同行對象與交通方式，快速切換不同版本的宜蘭三天兩夜玩法。每一條路線都特別整理成「吃、喝、玩、買」四個向度，讓你更容易安排行程。</p>
+    </section>
+
+    <div class="layout">
+      <aside class="panel">
+        <h2 class="section-title">選擇你的旅遊偏好</h2>
+        <div id="filters"></div>
+      </aside>
+
+      <main class="result">
+        <div class="summary" id="summary"></div>
+        <div class="dimension-grid" id="dimensionGrid"></div>
+        <div class="timeline" id="timeline"></div>
+        <div class="tips" id="tips"></div>
+        <div class="footer-note">提示：你可以反覆切換條件，找出最適合自己的宜蘭三天兩夜組合。</div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const state = { theme: "relax", group: "couple", transport: "car" };
+
+    const options = [
+      {
+        key: "theme",
+        label: "旅行主題",
+        items: [
+          { value: "relax", label: "美食放鬆" },
+          { value: "nature", label: "山海療癒" },
+          { value: "family", label: "親子同遊" },
+          { value: "culture", label: "文青慢旅" }
+        ]
+      },
+      {
+        key: "group",
+        label: "同行對象",
+        items: [
+          { value: "couple", label: "情侶 / 夫妻" },
+          { value: "friends", label: "朋友出遊" },
+          { value: "familyTrip", label: "家庭旅遊" },
+          { value: "solo", label: "一人旅行" }
+        ]
+      },
+      {
+        key: "transport",
+        label: "交通方式",
+        items: [
+          { value: "car", label: "自行開車" },
+          { value: "train", label: "火車 + 計程車" },
+          { value: "scooter", label: "機車輕旅行" }
+        ]
+      }
+    ];
+
+    const itineraries = {
+      relax: {
+        title: "宜蘭療癒美食路線",
+        vibe: "溫泉、咖啡、海景與在地小吃一次收集",
+        stay: "推薦住宿：礁溪溫泉旅宿 2 晚或礁溪 1 晚 + 羅東 1 晚",
+        dimensions: {
+          eat: "礁溪蔥油餅、羅東夜市、宜蘭市小吃巡禮",
+          drink: "外澳海景咖啡、礁溪甜點店、湖畔下午茶",
+          play: "溫泉泡湯、冬山河散策、梅花湖放空",
+          shop: "羅東夜市伴手禮、牛舌餅、奶凍捲、蜜餞"
+        },
+        days: [
+          {
+            day: "Day 1",
+            area: "礁溪、頭城",
+            items: [
+              ["吃", "礁溪蔥油餅、甕窯雞或在地合菜，作為旅程開場。"],
+              ["喝", "外澳或烏石港海景咖啡館，邊看海邊放鬆。"],
+              ["玩", "礁溪溫泉足湯、湯圍溝公園散步，慢慢進入度假模式。"],
+              ["買", "礁溪伴手禮店先看牛舌餅與溫泉番茄零嘴。"]
+            ]
+          },
+          {
+            day: "Day 2",
+            area: "三星、冬山、羅東",
+            items: [
+              ["吃", "三星卜肉、鴨賞、糕渣等宜蘭經典料理。"],
+              ["喝", "冬山河畔咖啡或梅花湖飲品小店，補充下午悠閒感。"],
+              ["玩", "三星田園散策、冬山河騎車或梅花湖步行環湖。"],
+              ["買", "晚上到羅東夜市採買零食、特色醬料與小點。"]
+            ]
+          },
+          {
+            day: "Day 3",
+            area: "員山、宜蘭市",
+            items: [
+              ["吃", "北門蒜味肉羹、正常鮮肉小籠包二選一。"],
+              ["喝", "員山景觀餐廳或香草農場飲品，悠閒收尾。"],
+              ["玩", "綠意農場與景觀餐廳拍照散步，保持輕鬆節奏。"],
+              ["買", "返程前集中購買奶凍捲、牛舌餅、蜜餞等伴手禮。"]
+            ]
+          }
+        ],
+        tips: ["若想更悠閒，住宿集中在礁溪最方便。", "雨天可把海景咖啡改成溫泉會館或室內甜點店。", "羅東夜市建議 17:30 左右抵達。"]
+      },
+      nature: {
+        title: "宜蘭山海療癒路線",
+        vibe: "海岸、步道、湖景與森林感兼具",
+        stay: "推薦住宿：頭城 1 晚 + 冬山 / 羅東 1 晚",
+        dimensions: {
+          eat: "港邊海鮮、蘇澳海產、山區簡餐",
+          drink: "海景咖啡、森林茶飲、湖邊手沖",
+          play: "外澳看海、太平山或輕健行、南方澳觀景",
+          shop: "漁港海味、當地農產、特色乾貨"
+        },
+        days: [
+          {
+            day: "Day 1",
+            area: "頭城、外澳",
+            items: [
+              ["吃", "烏石港海鮮或港邊魚料理，吃得新鮮又有在地感。"],
+              ["喝", "伯朗咖啡城堡或外澳海景咖啡，搭配龜山島視野。"],
+              ["玩", "蘭陽博物館、港邊散步、外澳海岸看浪。"],
+              ["買", "頭城老街或港區帶些海味零食與地方小物。"]
+            ]
+          },
+          {
+            day: "Day 2",
+            area: "太平山方向或冬山",
+            items: [
+              ["吃", "山區簡餐或自備輕食，保留健行體力。"],
+              ["喝", "山林茶飲、熱咖啡，讓戶外路線更舒服。"],
+              ["玩", "太平山森林遊樂區或仁山植物園，下午改回冬山河放鬆。"],
+              ["買", "可順路購買山產、茶包或農產品作為旅途紀念。"]
+            ]
+          },
+          {
+            day: "Day 3",
+            area: "南方澳、蘇澳",
+            items: [
+              ["吃", "蘇澳海鮮午餐、米粉羹或漁港熱炒。"],
+              ["喝", "港邊飲料店或海景咖啡，收心又不趕。"],
+              ["玩", "南方澳觀景台、冷泉或港邊散步看船進出。"],
+              ["買", "採買海產乾貨、魚鬆、魷魚絲等伴手禮。"]
+            ]
+          }
+        ],
+        tips: ["太平山車程較長，建議自駕。", "戶外景點請準備防曬、防蚊與雨具。", "若天候不穩，可改排博物館與咖啡館。"]
+      },
+      family: {
+        title: "宜蘭親子歡樂路線",
+        vibe: "農場互動、手作體驗與大人小孩都不累的節奏",
+        stay: "推薦住宿：羅東 / 冬山親子民宿 2 晚",
+        dimensions: {
+          eat: "親子餐廳、農場簡餐、礁溪輕食",
+          drink: "親子咖啡館、果汁、農場飲品",
+          play: "觀光工廠、農場互動、溫泉足湯",
+          shop: "DIY 成品、夜市小點、伴手禮"
+        },
+        days: [
+          {
+            day: "Day 1",
+            area: "五結、羅東",
+            items: [
+              ["吃", "中午安排親子友善餐廳，選擇寬敞又好停車。"],
+              ["喝", "下午到親子咖啡館或公園旁飲品店休息一下。"],
+              ["玩", "積木博物館或觀光工廠，加上冬山河親水公園放電。"],
+              ["買", "晚上逛羅東夜市，買孩子喜歡的小點與地方零食。"]
+            ]
+          },
+          {
+            day: "Day 2",
+            area: "三星、員山",
+            items: [
+              ["吃", "農場簡餐或合菜，方便一家人一起休息用餐。"],
+              ["喝", "農場果汁、鮮奶或簡單下午茶，孩子接受度高。"],
+              ["玩", "餵動物、採果、DIY 蔥油餅或果醬體驗。"],
+              ["買", "把 DIY 成品、農特產或小包裝零食一起帶回家。"]
+            ]
+          },
+          {
+            day: "Day 3",
+            area: "礁溪",
+            items: [
+              ["吃", "礁溪麵食或簡餐，返程前不匆忙。"],
+              ["喝", "溫泉公園周邊甜點飲品，適合最後小休息。"],
+              ["玩", "礁溪溫泉公園足湯、散步與簡單拍照。"],
+              ["買", "奶凍捲、牛舌餅等經典宜蘭伴手禮一次買齊。"]
+            ]
+          }
+        ],
+        tips: ["親子行程建議一天 2 至 3 個主點最剛好。", "先確認景點是否需要預約。", "建議準備替換衣物與簡易零食。"]
+      },
+      culture: {
+        title: "宜蘭文青慢旅路線",
+        vibe: "老街、咖啡館、展覽與緩慢散步感",
+        stay: "推薦住宿：宜蘭市 1 晚 + 羅東 1 晚",
+        dimensions: {
+          eat: "巷弄餐館、老屋餐廳、早午餐定食",
+          drink: "咖啡館、甜點店、河畔下午茶",
+          play: "幾米廣場、文化工場、老街散策",
+          shop: "選物店、文創小物、老街伴手禮"
+        },
+        days: [
+          {
+            day: "Day 1",
+            area: "宜蘭市",
+            items: [
+              ["吃", "中午安排巷弄小餐館，晚上找餐酒館或甜點店。"],
+              ["喝", "宜蘭市特色咖啡館，慢慢待一個下午。"],
+              ["玩", "幾米廣場、設治紀念館、文學館城市散策。"],
+              ["買", "順路逛文創店，挑選書籤、卡片或設計小物。"]
+            ]
+          },
+          {
+            day: "Day 2",
+            area: "羅東、冬山",
+            items: [
+              ["吃", "找一間早午餐或定食店，延續慢節奏。"],
+              ["喝", "冬山河畔咖啡館，享受窗景與午後光線。"],
+              ["玩", "羅東文化工場、特色選物店與河畔散步。"],
+              ["買", "在羅東挑文具、香氛或設計選品作為紀念。"]
+            ]
+          },
+          {
+            day: "Day 3",
+            area: "頭城",
+            items: [
+              ["吃", "頭城老屋餐廳或海景餐廳，為旅程收尾。"],
+              ["喝", "海邊咖啡或甜點店，留下最後的放鬆感。"],
+              ["玩", "頭城老街散步、小店巡禮、海邊看景收心。"],
+              ["買", "老街名產、手作選物與地方伴手禮一起打包。"]
+            ]
+          }
+        ],
+        tips: ["文青路線適合搭火車串接主要城鎮。", "先收藏咖啡館營業時間避免撲空。", "若想拍照，建議安排上午或傍晚自然光。"]
+      }
+    };
+
+    const groupCopy = {
+      couple: "偏浪漫與放鬆節奏，保留更多雙人相處時間。",
+      friends: "適合加入拍照、美食與稍微熱鬧的晚間活動。",
+      familyTrip: "以移動順暢、長輩與小孩都舒適為優先。",
+      solo: "安排更多可自由停留的景點與咖啡時光。"
+    };
+
+    const transportCopy = {
+      car: "自駕最能靈活串接頭城、礁溪、羅東、蘇澳與山區景點。",
+      train: "以火車站周邊景點為主，搭配計程車最省心。",
+      scooter: "適合輕鬆移動市區與近郊，但須留意天氣與停車。"
+    };
+
+    const dimensionLabels = {
+      eat: "吃",
+      drink: "喝",
+      play: "玩",
+      shop: "買"
+    };
+
+    function renderFilters() {
+      const filters = document.getElementById("filters");
+      filters.innerHTML = options.map(group => `
+        <div class="option-group">
+          <span class="group-label">${group.label}</span>
+          <div class="chips">
+            ${group.items.map(item => `<button class="chip ${state[group.key] === item.value ? "active" : ""}" data-group="${group.key}" data-value="${item.value}">${item.label}</button>`).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      filters.querySelectorAll(".chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          state[chip.dataset.group] = chip.dataset.value;
+          render();
+        });
+      });
+    }
+
+    function renderSummary(data) {
+      const summary = document.getElementById("summary");
+      summary.innerHTML = `
+        <div class="summary-card"><span>推薦路線</span><strong>${data.title}</strong><div class="meta">${data.vibe}</div></div>
+        <div class="summary-card"><span>同行建議</span><strong>${options[1].items.find(item => item.value === state.group).label}</strong><div class="meta">${groupCopy[state.group]}</div></div>
+        <div class="summary-card"><span>交通提醒</span><strong>${options[2].items.find(item => item.value === state.transport).label}</strong><div class="meta">${transportCopy[state.transport]}</div></div>
+      `;
+    }
+
+    function renderDimensionGrid(data) {
+      const grid = document.getElementById("dimensionGrid");
+      grid.innerHTML = Object.entries(data.dimensions).map(([key, value]) => `
+        <div class="dimension-card">
+          <span>${dimensionLabels[key]}</span>
+          <strong>${value}</strong>
+        </div>
+      `).join("");
+    }
+
+    function renderTimeline(data) {
+      const timeline = document.getElementById("timeline");
+      timeline.innerHTML = data.days.map(day => `
+        <section class="day-card">
+          <div class="day-header">
+            <h3>${day.day}｜${day.area}</h3>
+            <p>${data.stay}</p>
+          </div>
+          <div class="dimension-list">
+            ${day.items.map(([label, desc]) => `<div class="dimension-item"><strong>${label}</strong><div class="meta">${desc}</div></div>`).join("")}
+          </div>
+        </section>
+      `).join("");
+    }
+
+    function renderTips(data) {
+      const tips = document.getElementById("tips");
+      tips.innerHTML = `<strong>行前提醒</strong><ul>${data.tips.map(tip => `<li>${tip}</li>`).join("")}</ul>`;
+    }
+
+    function render() {
+      const data = itineraries[state.theme];
+      renderFilters();
+      renderSummary(data);
+      renderDimensionGrid(data);
+      renderTimeline(data);
+      renderTips(data);
+    }
+
+    render();
+  </script>
+</body>
+</html>
